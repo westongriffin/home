@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fairway Labs Academy: Strategic Capability Program</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238fe07a'/><path d='M12 7v18' stroke='%230c0c0b' stroke-width='2.4' stroke-linecap='round'/><path d='M13 7.5l9 3.5-9 3.5z' fill='%230c0c0b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #0c0c0b;
+    --surface: #141413;
+    --card: #191918;
+    --card-hover: #201f1e;
+    --ink: #ffffff;
+    --ink-2: #c6c5bc;
+    --ink-3: #8f8d86;
+    --hairline: rgba(255,255,255,0.09);
+    --grid: #262624;
+    --axis: #3a3936;
+    --accent: #8fe07a;        /* fairway green, UI chrome only */
+    --accent-hover: #aaea9a;
+    --accent-soft: rgba(143,224,122,0.08);
+    --accent-line: rgba(143,224,122,0.35);
+    --accent-ink: #0c0c0b;
+    --mark: #5fae4c;          /* chart-mark green (dark surface) */
+    --mark-gray: #898781;     /* de-emphasis context marks */
+    --good: #0ca30c;
+    --bad: #e66767;
+    --radius: 10px;
+    --font-d: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --font-b: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--page);
+    color: var(--ink-2);
+    font-family: var(--font-b);
+    line-height: 1.62;
+    font-size: 16.5px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- Shell ---------- */
+  header.topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(12,12,11,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .topbar-inner {
+    max-width: 1060px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .wordmark { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .wordmark svg { height: 24px; width: 24px; display: block; }
+  .wordmark b { color: var(--ink); font-family: var(--font-d); font-size: 23px; letter-spacing: 1px; font-weight: 800; line-height: 1; }
+  .wordmark span { color: var(--accent); font-family: var(--font-d); font-size: 23px; letter-spacing: 1px; font-weight: 600; line-height: 1; text-transform: uppercase; }
+  .topbar .spacer { flex: 1; }
+  .overall {
+    display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-3);
+  }
+  .overall .bar { width: 120px; height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; }
+  .overall .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s ease; }
+  .overall b { color: var(--ink); font-weight: 600; }
+
+  main { max-width: 1060px; margin: 0 auto; padding: 40px 24px 90px; }
+
+  /* ---------- Home ---------- */
+  .hero { position: relative; margin-bottom: 8px; padding-top: 26px; overflow-x: clip; }
+  .hero .hero-inner { position: relative; max-width: 780px; z-index: 1; }
+  .tracers {
+    position: absolute; inset: -40px -24px 0; pointer-events: none; z-index: 0;
+    width: calc(100% + 48px); height: calc(100% + 40px);
+  }
+  .tracers path {
+    fill: none; stroke: var(--accent); stroke-width: 1.5;
+    stroke-dasharray: 5 11; opacity: .16; animation: trace 30s linear infinite;
+  }
+  .tracers path:nth-child(2) { animation-duration: 42s; opacity: .11; }
+  .tracers path:nth-child(3) { animation-duration: 56s; opacity: .07; }
+  @keyframes trace { to { stroke-dashoffset: -800; } }
+  @media (prefers-reduced-motion: reduce) { .tracers path { animation: none; } }
+  .hero-mark {
+    position: absolute; right: -20px; top: -40px; height: 380px; width: 380px;
+    opacity: .05; transform: rotate(8deg); pointer-events: none; z-index: 0;
+  }
+  .kicker {
+    display: inline-block; font-family: var(--font-d); font-size: 15px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--accent-ink);
+    background: var(--accent); padding: 3px 14px; margin-bottom: 22px;
+    transform: skewX(-8deg);
+  }
+  .kicker > span { display: inline-block; transform: skewX(8deg); }
+  h1 {
+    color: var(--ink); font-family: var(--font-d); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(44px, 7vw, 82px); line-height: .94; letter-spacing: .5px; margin-bottom: 22px;
+  }
+  h1 .hl { position: relative; display: inline-block; z-index: 0; color: var(--accent-ink); padding: 0 14px; }
+  h1 .hl::before {
+    content: ""; position: absolute; inset: 4px -2px 6px; background: var(--accent);
+    transform: skewX(-8deg); z-index: -1;
+  }
+  .hero p.lede { font-size: 18.5px; color: var(--ink-2); }
+  .hero p.small-note { font-size: 13px; color: var(--ink-3); margin-top: 14px; }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin: 34px 0 44px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--hairline); border-top: 3px solid var(--accent);
+    border-radius: 0 0 var(--radius) var(--radius); padding: 18px 20px;
+  }
+  .kpi .v { color: var(--ink); font-family: var(--font-d); font-size: 44px; font-weight: 800; line-height: 1.05; }
+  .kpi .l { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-3); margin-top: 8px; }
+
+  .section-h {
+    display: flex; align-items: baseline; gap: 14px; margin: 46px 0 20px;
+  }
+  .section-h h2 {
+    color: var(--ink); font-family: var(--font-d); font-weight: 800; text-transform: uppercase;
+    font-size: 30px; letter-spacing: 1px;
+  }
+  .section-h h2::before {
+    content: ""; display: inline-block; width: 20px; height: 5px; background: var(--accent);
+    margin-right: 12px; vertical-align: 6px; transform: skewX(-20deg);
+  }
+  .section-h span { font-size: 13px; color: var(--ink-3); }
+
+  .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .track-card {
+    position: relative; overflow: hidden;
+    background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 22px; cursor: pointer; transition: background .15s ease, transform .15s ease, border-color .15s ease;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .track-card:hover { background: var(--card-hover); transform: translateY(-3px); border-color: var(--accent-line); }
+  .track-card .bignum {
+    position: absolute; top: -8px; right: 10px; z-index: 0;
+    font-family: var(--font-d); font-weight: 800; font-size: 92px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px #3a3830; pointer-events: none;
+  }
+  .track-card:hover .bignum { -webkit-text-stroke-color: var(--accent-line); }
+  .track-card .num {
+    font-family: var(--font-d); font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase;
+  }
+  .track-card h3 {
+    color: var(--ink); font-family: var(--font-d); font-weight: 700; text-transform: uppercase;
+    font-size: 24px; letter-spacing: .5px; line-height: 1.1; position: relative; z-index: 1; padding-right: 44px;
+  }
+  .track-card p { font-size: 14px; color: var(--ink-3); flex: 1; position: relative; z-index: 1; }
+  .track-card .meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-3); }
+  .pill {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 99px; padding: 2px 10px;
+  }
+  .pill.done { color: var(--accent); border-color: var(--accent-line); }
+  .mini-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--grid); overflow: hidden; }
+  .mini-bar i { display: block; height: 100%; background: var(--accent); }
+
+  /* ---------- Track / module views ---------- */
+  .crumbs { font-size: 13.5px; color: var(--ink-3); margin-bottom: 26px; }
+  .crumbs a { color: var(--ink-3); }
+  .crumbs a:hover { color: var(--accent); }
+  .crumbs .sep { margin: 0 8px; opacity: .5; }
+
+  .track-head { max-width: 780px; margin-bottom: 30px; }
+  .track-head .num { font-family: var(--font-d); font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+  .track-head h1 { font-size: clamp(34px, 4.8vw, 54px); margin: 8px 0 12px; }
+  .track-head p { font-size: 16.5px; }
+
+  .module-list { display: flex; flex-direction: column; gap: 12px; max-width: 780px; }
+  .module-row {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 16px 20px; cursor: pointer; transition: background .15s ease;
+  }
+  .module-row:hover { background: var(--card-hover); }
+  .module-row .check {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    border: 2px solid var(--axis); display: grid; place-items: center;
+    font-size: 14px; color: var(--accent-ink); font-weight: 800;
+  }
+  .module-row.done .check { background: var(--accent); border-color: var(--accent); }
+  .module-row .t { flex: 1; }
+  .module-row .t b { color: var(--ink); font-weight: 600; font-size: 15.5px; display: block; }
+  .module-row .t span { font-size: 13px; color: var(--ink-3); }
+  .module-row .go { color: var(--ink-3); font-size: 18px; }
+  .module-row.quiz-row { border-color: var(--accent-line); }
+  .module-row.quiz-row .check { border-style: dashed; }
+
+  article.lesson { max-width: 780px; }
+  article.lesson .m-kicker { font-family: var(--font-d); font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+  article.lesson h1 { font-size: clamp(32px, 4.4vw, 48px); margin: 8px 0 6px; }
+  article.lesson .m-meta { font-size: 13.5px; color: var(--ink-3); margin-bottom: 30px; }
+  article.lesson h3 {
+    color: var(--ink); font-family: var(--font-d); font-weight: 700; text-transform: uppercase;
+    font-size: 24px; letter-spacing: .5px; margin: 34px 0 10px;
+  }
+  article.lesson h3::before {
+    content: ""; display: inline-block; width: 16px; height: 4px; background: var(--accent);
+    margin-right: 10px; vertical-align: 5px; transform: skewX(-20deg);
+  }
+  article.lesson p { margin: 0 0 14px; }
+  article.lesson ul, article.lesson ol { margin: 0 0 16px 22px; }
+  article.lesson li { margin-bottom: 7px; }
+  article.lesson li::marker { color: var(--accent); }
+  article.lesson strong { color: var(--ink); font-weight: 600; }
+  article.lesson table {
+    width: 100%; border-collapse: collapse; margin: 6px 0 20px; font-size: 14.5px;
+  }
+  article.lesson th {
+    text-align: left; color: var(--ink); font-weight: 600; padding: 9px 12px;
+    border-bottom: 2px solid var(--accent-line); font-size: 13.5px;
+    font-family: var(--font-d); text-transform: uppercase; letter-spacing: 1px; font-size: 15px;
+  }
+  article.lesson td { padding: 9px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  article.lesson .tbl-scroll { overflow-x: auto; }
+
+  .callout {
+    background: var(--surface); border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0; padding: 16px 20px; margin: 20px 0;
+  }
+  .callout .c-label { font-family: var(--font-d); font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+
+  .exercise {
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    border-radius: var(--radius); padding: 20px 22px; margin: 28px 0 8px;
+  }
+  .exercise .c-label { font-family: var(--font-d); font-size: 16px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .exercise ol { margin-bottom: 0; }
+
+  .lesson-nav { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-d); font-size: 17px; font-weight: 700; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    border-radius: 6px; padding: 10px 20px; border: 1px solid var(--hairline);
+    background: var(--card); color: var(--ink); transition: background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { background: var(--card-hover); border-color: var(--accent-line); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.done-state { background: var(--surface); color: var(--accent); border-color: var(--accent-line); }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { background: var(--card); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .quiz-q .qt { color: var(--ink); font-weight: 600; margin-bottom: 12px; }
+  .quiz-q label {
+    display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 15px; border: 1px solid transparent;
+  }
+  .quiz-q label:hover { background: var(--surface); }
+  .quiz-q input { margin-top: 4px; accent-color: var(--accent); }
+  .quiz-q.graded label { cursor: default; }
+  .quiz-q.graded label.correct { background: rgba(12,163,12,0.12); border-color: rgba(12,163,12,0.4); }
+  .quiz-q.graded label.wrong { background: rgba(230,103,103,0.10); border-color: rgba(230,103,103,0.4); }
+  .quiz-q .why { display: none; font-size: 14px; color: var(--ink-2); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--grid); }
+  .quiz-q.graded .why { display: block; }
+  .quiz-result {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 20px 22px; margin: 20px 0; font-size: 16px;
+  }
+  .quiz-result b { color: var(--ink); font-size: 22px; }
+
+  /* ---------- Charts ---------- */
+  .viz {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+    padding: 20px; margin: 22px 0;
+  }
+  .viz .viz-title { color: var(--ink); font-family: var(--font-d); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 19px; }
+  .viz .viz-sub { font-size: 12.5px; color: var(--ink-3); margin: 2px 0 14px; }
+  .viz svg { display: block; width: 100%; height: auto; }
+  .viz .viz-note { font-size: 12px; color: var(--ink-3); margin-top: 10px; }
+  .viz .legend { display: flex; gap: 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 10px; }
+  .legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .chart-tip {
+    position: fixed; z-index: 99; pointer-events: none; display: none;
+    background: #262625; border: 1px solid var(--hairline); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; color: var(--ink); box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  }
+  .chart-tip .tt-sub { color: var(--ink-3); font-size: 12px; }
+
+  .hbar-row { display: grid; grid-template-columns: 150px 1fr 48px; align-items: center; gap: 12px; margin: 10px 0; font-size: 14px; }
+  .hbar-row .track-bg { height: 14px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+  .hbar-row .fill { height: 100%; background: var(--mark); border-radius: 4px 3px 3px 4px; }
+  .hbar-row .val { color: var(--ink); font-weight: 600; text-align: right; }
+
+  footer { margin-top: 70px; background: #ffffff; border-top: 4px solid var(--accent); }
+  footer .inner {
+    max-width: 1060px; margin: 0 auto; padding: 22px 24px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--accent-ink); font-weight: 500;
+  }
+  footer .f-brand { font-family: var(--font-d); font-weight: 800; font-size: 24px; letter-spacing: 1px; line-height: 1; color: #0c0c0b; }
+  footer .f-brand + .f-academy { margin-left: -12px; color: #3d7a2e; }
+  .backlink { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+  .backlink:hover { color: var(--ink); }
+  footer .f-academy { font-family: var(--font-d); font-weight: 700; font-size: 24px; letter-spacing: 1px; text-transform: uppercase; line-height: 1; }
+  footer .f-note { flex: 1; min-width: 260px; opacity: .8; }
+
+  @media (max-width: 640px) {
+    .backlink { display: none; }
+    .overall > span:first-child { display: none; }
+    .wordmark b, .wordmark span { font-size: 20px; white-space: nowrap; }
+    .overall .bar { width: 70px; }
+    .hbar-row { grid-template-columns: 110px 1fr 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="wordmark" onclick="location.hash=''">
+      <svg viewBox="0 0 32 32" aria-hidden="true" class=""><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M12 7v18" stroke="#0c0c0b" stroke-width="2.4" stroke-linecap="round"/><path d="M13 7.5l9 3.5-9 3.5z" fill="#0c0c0b"/><ellipse cx="16" cy="25" rx="6" ry="1.6" fill="#0c0c0b" opacity=".55"/></svg>
+      <b>FAIRWAY LABS</b><span>Academy</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="backlink" href="https://wes-griffin.com/">&larr; wes-griffin.com</a>
+    <div class="overall" id="overall-progress"></div>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="chart-tip" id="chart-tip"></div>
+
+<footer>
+  <div class="inner">
+    <span class="f-brand">FAIRWAY LABS</span>
+    <span class="f-academy">Academy</span>
+    <div class="f-note">Fairway Labs is a fictional company; this is a portfolio demo by Wes Griffin. Competitor names, market figures and pricing are approximate, drawn from public sources, and used for training purposes only. Positioning views are illustrative, not official company statements.</div>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   Curriculum data
+   ===================================================================== */
+const TRACKS = [
+{
+  id: 1,
+  title: "Foundations of Strategy",
+  tagline: "What strategy actually is, how the best strategists structure it, and what a durable advantage looks like for Fairway Labs.",
+  intro: "Most 'strategy' conversations are actually goal-setting or planning conversations. This track gives every Fairway Labs employee a shared, precise vocabulary for real strategy, so that when we debate where to play and how to win, we're all playing the same game.",
+  modules: [
+  {
+    id: "1-1", title: "What strategy is, and isn't", minutes: 12,
+    body: `
+<p>Richard Rumelt's definition is the sharpest tool we have: a real strategy is a <strong>kernel</strong> of three parts.</p>
+<ul>
+  <li><strong>Diagnosis</strong>: an honest explanation of the nature of the challenge. Not a list of facts; a judgment about what matters most.</li>
+  <li><strong>Guiding policy</strong>: the overall approach chosen to deal with the diagnosis. It rules things <em>out</em>.</li>
+  <li><strong>Coherent actions</strong>: resource commitments and moves that reinforce each other and follow from the policy.</li>
+</ul>
+<h3>What strategy is not</h3>
+<ul>
+  <li><strong>A goal.</strong> "Grow software subscription revenue 40%" is an ambition. It says nothing about how.</li>
+  <li><strong>A plan.</strong> A launch calendar and a budget are execution artifacts. They can execute a bad strategy flawlessly.</li>
+  <li><strong>Fluff.</strong> "Deliver world-class golf experiences through innovation" could be pinned to any company in our industry. If a statement works equally well for Trackman, it isn't a strategy.</li>
+</ul>
+<div class="callout"><div class="c-label">Fairway Labs example</div>
+<p><em>Goal:</em> "Increase Insight attach rate on new launch monitor sales."</p>
+<p><em>Strategy kernel (illustrative):</em> <strong>Diagnosis</strong>: buyers see our hardware as the product and third-party sims (GSPro, E6) as the software, so our own subscription feels optional. <strong>Guiding policy</strong>: make Fairway Labs software the place where a golfer's improvement data lives, not just another course-play option. <strong>Coherent actions</strong>: ship practice/AI-analysis features third parties can't replicate from our raw camera data; bundle a trial into every unit activation; train dealers to demo improvement workflows, not just courses.</p></div>
+<h3>The bad-strategy smell test</h3>
+<p>Rumelt's signs of bad strategy, translated to our walls:</p>
+<ul>
+  <li><strong>Goals mistaken for strategy</strong>: a slide of targets with no explanation of the obstacle.</li>
+  <li><strong>Dog's-dinner objectives</strong>: 14 "priorities." A guiding policy that excludes nothing chooses nothing.</li>
+  <li><strong>Failure to face the problem</strong>: e.g., pretending premium buyers don't default to Foresight/Trackman in commercial fitting studios. You can't out-strategize a problem you won't name.</li>
+</ul>`,
+    apply: [
+      "Find one 'strategy' statement in a recent deck or doc you've worked with. Is it a goal, a plan, or a kernel? Rewrite it as diagnosis → policy → actions in five sentences.",
+      "Name the single biggest obstacle your team faces this quarter in one honest sentence. Would your VP write the same sentence?"
+    ]
+  },
+  {
+    id: "1-2", title: "Playing to Win: the five choices", minutes: 14,
+    body: `
+<p>Lafley and Martin's <em>Playing to Win</em> framework turns strategy into five linked questions. The power is in the linkage: each answer constrains the next, and a change to one ripples through all five.</p>
+<div class="tbl-scroll"><table>
+<tr><th>Choice</th><th>The question</th><th>Illustrative Fairway Labs answer</th></tr>
+<tr><td><strong>Winning aspiration</strong></td><td>What does winning mean?</td><td>Be the launch monitor golfers <em>improve</em> with, the default choice for serious home and teaching bays worldwide.</td></tr>
+<tr><td><strong>Where to play</strong></td><td>Which markets, segments, channels, price tiers?</td><td>Prosumer and commercial indoor golf: home bays $2K–$15K, teaching pros, sim venues. Overhead + portable. Not the $500 mass-consumer tier; not tour-side radar.</td></tr>
+<tr><td><strong>How to win</strong></td><td>What's the value proposition and advantage in those places?</td><td>Premium camera-based accuracy at a fraction of premium-brand price, with an open software ecosystem (GSPro, E6) plus our own improvement stack.</td></tr>
+<tr><td><strong>Capabilities</strong></td><td>What must we be great at?</td><td>High-speed imaging &amp; computer vision, hardware value engineering, dealer/installer enablement, and increasingly AI swing analysis.</td></tr>
+<tr><td><strong>Management systems</strong></td><td>What systems keep us honest?</td><td>Attach-rate and activation dashboards, dealer win/loss reviews, a product roadmap governed by the where-to-play choices.</td></tr>
+</table></div>
+<div class="callout"><div class="c-label">Key idea</div><p><strong>Where to play</strong> is as much about where <em>not</em> to play. Choosing not to chase Garmin's $600 tier is a strategic choice that protects margin, brand, and engineering focus. Every "no" funds a better "yes."</p></div>
+<h3>Using the cascade day-to-day</h3>
+<p>The cascade isn't only for executives. A marketing team choosing which reviewers to seed, a support team deciding what to automate, a firmware team ranking a backlog, each is making a where-to-play/how-to-win choice in miniature. When you can trace your team's choices up the cascade, you're executing strategy. When you can't, raise it.</p>`,
+    apply: [
+      "Fill in the five choices for your own team: one sentence each. Where does your version conflict with what your team actually spends time on?",
+      "Identify one activity your team does that a strict reading of 'where to play' would kill. What would you redeploy that time toward?"
+    ]
+  },
+  {
+    id: "1-3", title: "Moats: what makes an advantage durable", minutes: 13,
+    body: `
+<p>A good quarter is not an advantage. An <strong>advantage</strong> is something structural that makes it hard for a competitor to take your customers even when they copy your features. The classic moat families:</p>
+<ul>
+  <li><strong>Switching costs</strong>: once a golfer's swing history, settings, and courses live in an ecosystem, moving means starting over.</li>
+  <li><strong>Brand / trust</strong>: in a high-ticket category driven by reviews, a reputation for accuracy compounds. Trackman's tour presence is a brand moat; our accumulating review equity is ours to build.</li>
+  <li><strong>Counter-positioning</strong>: adopting a model incumbents can't copy without hurting themselves. Fairway Labs's <em>open ecosystem</em> posture (first-class GSPro/E6 support) is counter-positioning against premium closed stacks that need to protect their own software revenue.</li>
+  <li><strong>Scale economies</strong>: hardware cost curves and dealer network density reward volume.</li>
+  <li><strong>Cornered resource</strong>: proprietary high-speed camera pipeline and the training data our installed base generates for AI analysis.</li>
+  <li><strong>Network effects</strong>: mostly weak in hardware, but community content, shared courses, and coach-student data links create mild versions.</li>
+</ul>
+<h3>Fairway Labs's advantage, stated plainly</h3>
+<p>Our historical wedge: <strong>overhead camera-based tracking with near-premium fidelity at roughly half the premium price</strong>, made viable by value engineering and by letting the buyer choose their software world instead of taxing them for ours. The strategic question every function should keep asking: <em>which of our moats deepen with each unit sold, and which erode as competitors move?</em></p>
+<div class="callout"><div class="c-label">Watch for erosion</div>
+<ul>
+<li>Garmin pulls the mid-market down with consumer-grade pricing and massive distribution.</li>
+<li>Foresight pushes down-market (Launch Pro) from above with brand halo.</li>
+<li>If hardware accuracy converges, the fight moves entirely to software and data: which is why AI swing analysis and improvement workflows aren't a feature; they're the next moat.</li>
+</ul></div>`,
+    apply: [
+      "Rank Fairway Labs's moat families from strongest to weakest in your view. What one investment would most strengthen the weakest one that matters?",
+      "Pick a competitor move from the last year. Which of our moats did it attack? What was (or should be) our response?"
+    ]
+  }],
+  quiz: { questions: [
+    { q: "A slide reads: 'Our strategy: grow commercial segment revenue 30% and increase attach rate to 45%.' What is this, in Rumelt's terms?",
+      opts: ["A complete strategy kernel", "Goals mistaken for strategy: no diagnosis or guiding policy", "A guiding policy without actions", "A diagnosis without a policy"],
+      a: 1, why: "Targets describe desired outcomes. Without a diagnosis of the obstacle and a policy for overcoming it, they're ambitions, not strategy." },
+    { q: "In the Playing-to-Win cascade, deciding NOT to compete in the $500 mass-consumer launch monitor tier is an example of…",
+      opts: ["A winning aspiration", "A where-to-play choice", "A management system", "A capability gap"],
+      a: 1, why: "Where-to-play defines the fields you contest, and explicitly the ones you don't. Saying no to a tier is a where-to-play choice." },
+    { q: "Fairway Labs embracing third-party software like GSPro (which premium closed-stack incumbents are reluctant to match because it would cannibalize their own software revenue) is best described as…",
+      opts: ["Network effects", "Scale economies", "Counter-positioning", "A cornered resource"],
+      a: 2, why: "Counter-positioning is adopting a business model the incumbent can't copy without damaging its existing business. Openness is costly for a closed premium stack to imitate." },
+    { q: "Which of these most strengthens a switching-cost moat for Fairway Labs?",
+      opts: ["A one-time discount on hardware", "A golfer's longitudinal swing data, history and AI insights living in Fairway Labs software", "A prettier product page", "Matching a competitor's price cut"],
+      a: 1, why: "Accumulated personal data and workflows make leaving costly. Discounts and price-matching are transient; they build no structural advantage." }
+  ]}
+},
+{
+  id: 2,
+  title: "Know the Battlefield",
+  tagline: "The golf-tech market, the competitive map, and how to build competitive intelligence into your weekly habits.",
+  intro: "Strategy starts with seeing the field clearly. This track covers the market we play in, every competitor that matters and why, and the intel habits that keep our picture current.",
+  modules: [
+  {
+    id: "2-1", title: "The market we play in", minutes: 12,
+    body: `
+<p>Indoor and simulator golf has structurally changed the industry: for millions of golfers, off-course play <em>is</em> golf. Launch monitors sit at the center of that shift.</p>
+<h3>Shape of the market</h3>
+<ul>
+  <li>The global launch-monitor market is projected to approach <strong>$1B by 2035</strong>, growing steadily through the decade.</li>
+  <li><strong>Indoor use dominates (~55% of demand)</strong>: our home turf. Overhead-mounted systems exist almost entirely for this segment.</li>
+  <li>By use case, <strong>training leads (~50%)</strong> with <strong>entertainment (~35%)</strong> close behind, a reminder that buyers want to get better <em>and</em> have fun, and software must serve both.</li>
+</ul>
+<div class="viz">
+  <div class="viz-title">What buyers use launch monitors for</div>
+  <div class="viz-sub">Share of usage by application, industry estimates</div>
+  <div class="hbar-row"><div>Training &amp; improvement</div><div class="track-bg"><div class="fill" style="width:100%"></div></div><div class="val">50%</div></div>
+  <div class="hbar-row"><div>Entertainment</div><div class="track-bg"><div class="fill" style="width:70%"></div></div><div class="val">35%</div></div>
+  <div class="hbar-row"><div>Fitting, retail &amp; other</div><div class="track-bg"><div class="fill" style="width:30%"></div></div><div class="val">15%</div></div>
+  <div class="viz-note">Bar lengths scaled to the largest category. Source: industry market research estimates.</div>
+</div>
+<h3>The three customer worlds</h3>
+<div class="tbl-scroll"><table>
+<tr><th>Segment</th><th>Who</th><th>What they buy on</th></tr>
+<tr><td><strong>Residential</strong></td><td>Home-bay enthusiasts, $2K–$15K+ budgets</td><td>Accuracy-per-dollar, review consensus, software ecosystem, space fit (overhead vs. portable)</td></tr>
+<tr><td><strong>Commercial</strong></td><td>Sim lounges, entertainment venues, ranges</td><td>Reliability, throughput, service &amp; install support, total cost across many bays</td></tr>
+<tr><td><strong>Instruction &amp; fitting</strong></td><td>Teaching pros, club fitters, retail</td><td>Club-data fidelity, credibility with students/customers, workflow tools</td></tr>
+</table></div>
+<p>Each world has different economics and a different sales motion: a theme Track 4 develops. The strategic sin is averaging them into one imaginary 'customer.'</p>`,
+    apply: [
+      "Which of the three segments does your daily work most affect? Write down the top two things that segment buys on, then check your answer against a colleague who talks to those customers.",
+      "If indoor demand is ~55% of the market, what does that imply about how we prioritize overhead vs. portable roadmaps? Take a position."
+    ]
+  },
+  {
+    id: "2-2", title: "The competitive map", minutes: 16,
+    body: `
+<p>Every competitor is a set of choices: a place they chose to play and a way they chose to win. Read them that way and their next moves get easier to predict.</p>
+<div class="tbl-scroll"><table>
+<tr><th>Player</th><th>Tech</th><th>Where they play</th><th>How they win</th></tr>
+<tr><td><strong>Trackman</strong></td><td>Radar (+optics)</td><td>Tour, elite instruction, premium commercial</td><td>Tour-validated brand, data authority, closed premium stack</td></tr>
+<tr><td><strong>Foresight / Bushnell</strong></td><td>Photometric</td><td>Fitting studios, premium home, down-market via Launch Pro</td><td>Club-data credibility, fitter mindshare, brand halo pushed downward</td></tr>
+<tr><td><strong>Garmin</strong></td><td>Radar</td><td>Mass consumer ($600–$5K)</td><td>Scale, retail distribution, price aggression, brand familiarity</td></tr>
+<tr><td><strong>SkyTrak</strong></td><td>Photometric/dual</td><td>Entry home simulation</td><td>First-mover consumer sim brand, improving native software</td></tr>
+<tr><td><strong>Rapsodo</strong></td><td>Camera+radar mobile</td><td>Range practice, mobile-first</td><td>Phone-native UX, low price, content-friendly features</td></tr>
+<tr><td><strong>FlightScope</strong></td><td>Radar</td><td>Prosumer portable (Mevo line)</td><td>Radar heritage at aggressive prices</td></tr>
+<tr><td><strong>Full Swing</strong></td><td>Radar + install biz</td><td>Celebrity-endorsed portable, turnkey sim rooms</td><td>Brand partnerships, integrated install business</td></tr>
+</table></div>
+<div class="viz" id="viz-positioning">
+  <div class="viz-title">Positioning: price vs. data fidelity</div>
+  <div class="viz-sub">Approximate street price (log scale) vs. relative club-and-ball data fidelity: illustrative training view</div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--mark)"></i>Fairway Labs</span>
+    <span><i class="sw" style="background:var(--mark-gray)"></i>Competitors</span>
+  </div>
+  <div id="positioning-chart"></div>
+  <div class="viz-note">Hover any point for details. Prices are approximate street prices; fidelity is a relative training heuristic, not a lab measurement.</div>
+</div>
+<h3>How to read the map</h3>
+<ul>
+  <li><strong>Fairway Labs's wedge is the upper-middle:</strong> fidelity close to the premium camera systems at a materially lower price. That diagonal gap between Garmin's territory and Foresight/Trackman's is our home.</li>
+  <li><strong>Pressure comes from both directions.</strong> Launch Pro pulls premium credibility down; Garmin's R50 pulls consumer expectations up. The wedge stays valuable only if we keep widening the fidelity-per-dollar gap and deepen the software moat.</li>
+  <li><strong>The battleground is shifting to software.</strong> As hardware accuracy converges in the mid-market, AI analysis, practice workflows, and ecosystem openness decide wins.</li>
+</ul>`,
+    apply: [
+      "Pick the competitor you know least. Spend 20 minutes on their site and two recent reviews. Write their Playing-to-Win cascade in five lines.",
+      "Where on the positioning map would a competitor hurt us most by moving next? What early-warning signal would tell us it's happening?"
+    ]
+  },
+  {
+    id: "2-3", title: "Five Forces & everyday competitive intel", minutes: 13,
+    body: `
+<p>Porter's Five Forces explains why an industry is easy or hard to make money in. Run it on launch monitors:</p>
+<ul>
+  <li><strong>Rivalry: high.</strong> Seven-plus credible brands, frequent launches, review-driven comparisons make differentiation contested.</li>
+  <li><strong>Threat of new entrants: moderate.</strong> Computer vision talent is abundant, but accuracy reputation, dealer networks and software ecosystems take years.</li>
+  <li><strong>Buyer power: high in commercial, moderate in residential.</strong> Multi-bay buyers negotiate; home buyers rely on reviews, which concentrates power in reviewer consensus.</li>
+  <li><strong>Supplier power: moderate.</strong> High-speed image sensors and compute come from concentrated suppliers; design flexibility is our hedge.</li>
+  <li><strong>Substitutes: real and growing.</strong> Phone-based swing apps, off-the-shelf sim venues (renting vs. owning), and outdoor rangefinder tech all compete for the same improvement dollar.</li>
+</ul>
+<div class="callout"><div class="c-label">So what</div><p>In a high-rivalry, review-mediated market, two assets are disproportionately valuable: <strong>review-equity</strong> (consistent third-party validation) and <strong>ecosystem lock-in that buyers experience as freedom</strong> (openness plus indispensable native software). Both take years and are hard to copy quickly.</p></div>
+<h3>Competitive intelligence as a habit, not a project</h3>
+<p>CI fails when it's an annual deck. It works when it's a loop everyone feeds:</p>
+<ol>
+  <li><strong>Win/loss, every deal.</strong> Dealers know why buyers walked. Ask, log, tag by competitor and reason.</li>
+  <li><strong>Review mining.</strong> When MyGolfSpy, YouTube reviewers, or forum threads compare us, log the criticism verbatim: it's free product research.</li>
+  <li><strong>Launch teardowns.</strong> Within two weeks of a competitor release: specs, price, claims, early sentiment, and our talk track. One page, shared with all staff.</li>
+  <li><strong>Community listening.</strong> Owner forums and subreddits surface friction months before support tickets trend.</li>
+</ol>
+<p>The output that matters isn't the document: it's a faster, shared answer to "what would we do if…?"</p>`,
+    apply: [
+      "Do a 30-minute mini-teardown of the most recent competitor product launch. Specs, price, claims, one paragraph of 'what this means for us.'",
+      "Find three verbatim customer or reviewer criticisms of a Fairway Labs product online. Which one, if fixed, would change a purchase decision?"
+    ]
+  }],
+  quiz: { questions: [
+    { q: "Roughly what share of launch-monitor demand is indoor, the segment where overhead systems live?",
+      opts: ["About 15%", "About 30%", "About 55%", "About 90%"],
+      a: 2, why: "Indoor use is estimated at ~55% of demand, the structural reason Fairway Labs's overhead camera systems target the market's largest slice." },
+    { q: "Foresight launching the lower-priced Launch Pro under the Bushnell brand is best read as…",
+      opts: ["Exiting the premium tier", "Pushing premium brand credibility down-market to squeeze mid-tier players", "A pure cost-cutting move", "Abandoning photometric technology"],
+      a: 1, why: "It extends their fitting-studio credibility into the mid-market, direct pressure on the fidelity-per-dollar wedge where Fairway Labs wins." },
+    { q: "In Five Forces terms, home buyers relying heavily on a handful of trusted reviewers concentrates power in…",
+      opts: ["Suppliers", "Substitutes", "The review channel acting as a buyer-power amplifier", "New entrants"],
+      a: 2, why: "Reviewer consensus mediates residential purchase decisions, effectively amplifying buyer power, which is why review-equity is a strategic asset." },
+    { q: "Why does competitive intelligence work better as a weekly loop than an annual deck?",
+      opts: ["Annual decks are too expensive", "Markets move between decks; a live loop of win/loss, review mining and teardowns keeps shared judgment current", "It requires fewer people", "Executives prefer email"],
+      a: 1, why: "CI's value is faster shared judgment. A loop everyone feeds (win/loss, reviews, teardowns, community) updates the picture at the speed the market moves." }
+  ]}
+},
+{
+  id: 3,
+  title: "Product & Portfolio Strategy",
+  tagline: "Why the lineup is shaped the way it is, what jobs customers hire us for, and why software is the next moat.",
+  intro: "A portfolio is a set of bets that must cohere. This track explains the logic of the Fairway Labs ladder, the jobs buyers hire launch monitors to do, and the economics that make software the decisive battleground.",
+  modules: [
+  {
+    id: "3-1", title: "The ladder: portfolio logic", minutes: 13,
+    body: `
+<p>Fairway Labs's lineup is a <strong>good-better-best ladder</strong> across two form factors, portable floor units and installed overhead units:</p>
+<div class="tbl-scroll"><table>
+<tr><th>Product</th><th>Form</th><th>Role in the portfolio</th></tr>
+<tr><td><strong>PACE LITE</strong></td><td>Portable, indoor</td><td>Entry point: first serious launch monitor, converts SkyTrak/Garmin cross-shoppers</td></tr>
+<tr><td><strong>PACE</strong></td><td>Portable, indoor/outdoor</td><td>Prosumer flexibility: home bay plus range days; step-up margin</td></tr>
+<tr><td><strong>ARC R</strong></td><td>Overhead (rear-mount)</td><td>Affordable overhead: Arc One's successor, no marked balls required; the on-ramp to installed systems</td></tr>
+<tr><td><strong>ARC</strong></td><td>Overhead</td><td>The workhorse that built the brand; proven value flagship</td></tr>
+<tr><td><strong>ARC PRO</strong></td><td>Overhead, 3-camera IR</td><td>Flagship: premium fidelity, any ball, halo for the whole line</td></tr>
+</table></div>
+<h3>Three portfolio principles</h3>
+<ol>
+  <li><strong>Cover the wedge, don't leave gaps.</strong> Every ~2x price step from ~$2K to ~$15K has a Fairway Labs answer. Gaps are where competitors breed.</li>
+  <li><strong>Cannibalize yourself deliberately.</strong> ARC R will take some ARC sales. Better us than Foresight. The question is never "will it cannibalize?" but "does the portfolio capture more total customers and lifetime value?"</li>
+  <li><strong>The flagship sells the ladder.</strong> ARC PRO reviews create the halo under which PACE wins its own tier. Flagship investment is marketing for every rung below it.</li>
+</ol>
+<div class="callout"><div class="c-label">Upgrade paths are strategy</div><p>A MINI LITE owner who outgrows their unit should find the path to MINI or XR obvious, low-friction, and rewarded, because the alternative path is a competitor's flagship. Trade-up programs, data portability, and consistent software across the ladder are portfolio glue, not nice-to-haves.</p></div>`,
+    apply: [
+      "Sketch the ladder from a buyer's view: at each budget from $2K to $15K, what do we offer and what's the strongest competing offer? Where is our answer weakest?",
+      "Name one thing that makes upgrading within Fairway Labs easier than defecting, and one thing that currently makes defecting easier. Propose a fix for the second."
+    ]
+  },
+  {
+    id: "3-2", title: "Jobs to be done", minutes: 11,
+    body: `
+<p>Buyers don't want a launch monitor; they hire one to make progress in their life. Five jobs dominate our market:</p>
+<ul>
+  <li><strong>"Help me get better"</strong>: the improvement job. Wants trustworthy numbers, trends over time, actionable feedback. Served by data fidelity + Insight analytics + AI swing analysis.</li>
+  <li><strong>"Help us have fun"</strong>: the entertainment job. Wants courses, games, multiplayer, low setup friction. Served by GSPro/E6 openness and party-friendly software.</li>
+  <li><strong>"Help me teach"</strong>: the instruction job. Wants club data students believe, replay, comparison tools, lesson workflow.</li>
+  <li><strong>"Help me sell/fit"</strong>: the retail job. Wants speed, credibility, and consistency in front of a paying customer.</li>
+  <li><strong>"Help my venue make money"</strong>: the operator job. Wants uptime, throughput, easy staff operation, and service SLAs. The launch monitor is a means to revenue per bay.</li>
+</ul>
+<h3>Why jobs beat demographics</h3>
+<p>A 34-year-old and a 61-year-old buying PACE units may be hiring for the same improvement job; two identical buyers of the same unit may be hiring for different jobs (improvement vs. entertainment), and will judge us by entirely different criteria. Roadmaps, marketing pages, and demo scripts should be organized by job, not by spec sheet.</p>
+<div class="callout"><div class="c-label">One unit, two jobs</div><p>PACE's portability serves the improvement job in two contexts (the home bay and the outdoor range), which is precisely why it commands a premium over the indoor-only LITE. Understanding the job explains the price step better than the spec delta does.</p></div>`,
+    apply: [
+      "Take one Fairway Labs product page. Which job does it speak to? Rewrite its headline for a different job and note what evidence you'd need to swap in.",
+      "Interview one colleague who owns any launch monitor: what job did they hire it for, and what almost made them choose differently?"
+    ]
+  },
+  {
+    id: "3-3", title: "Software is the battleground", minutes: 14,
+    body: `
+<p>Reviewers increasingly say it out loud: the real fight in golf tech is software. Hardware accuracy in the mid-market is converging; what compounds is the software and data layer.</p>
+<h3>The Fairway Labs software stack</h3>
+<ul>
+  <li><strong>Range</strong>: included free: driving range and full data display. The trust-builder.</li>
+  <li><strong>Insight / Insight+</strong>: the premium native simulation and analysis subscription. Recurring revenue and the home of the improvement experience.</li>
+  <li><strong>Open ecosystem</strong>: first-class GSPro and E6 integration. We win buyers other brands lock out.</li>
+</ul>
+<h3>Why subscriptions change the economics</h3>
+<p>Hardware is a one-time margin event; software attach turns each unit into an annuity. Illustrative math: a unit sale might contribute margin once, but a $25/month subscription at healthy attach rates adds hundreds of dollars of high-margin lifetime value per unit, and, crucially, <strong>keeps us in a relationship with the owner</strong>, which powers upgrades (module 3-1) and referrals. Attach rate, retention, and ARPU deserve the same attention hardware unit volume gets.</p>
+<h3>The open-vs-native tension: our judo move</h3>
+<p>Openness sells hardware but routes engagement to third parties; a closed stack maximizes attach but shrinks the funnel. Fairway Labs's resolution: <strong>be open where buyers want freedom (course play) and indispensable where we have unique advantage (improvement data)</strong>. GSPro can render courses; only we have the raw multi-camera capture of every swing an owner has ever made. AI swing analysis built on that corpus is the feature set third parties cannot replicate, and the reason Range→Insight conversion is a strategic metric, not just a sales one.</p>
+<div class="callout"><div class="c-label">Leading indicator</div><p>When you see a roadmap debate, ask: does this feature deepen the data moat (unique to our capture pipeline), or is it table-stakes parity? Both matter, but only one compounds.</p></div>`,
+    apply: [
+      "Estimate the 3-year value of one attached Insight+ subscriber vs. an unattached hardware buyer (rough numbers are fine). What attach-rate improvement would equal a 10% increase in unit sales?",
+      "List two features only possible because we own the camera capture pipeline. Are we marketing either of them as such?"
+    ]
+  }],
+  quiz: { questions: [
+    { q: "ARC R taking some sales from ARC is, from a portfolio standpoint…",
+      opts: ["A pricing mistake to be corrected", "Deliberate self-cannibalization: better to capture the buyer at a lower rung than lose them to a competitor", "Evidence the ladder has too many rungs", "Only acceptable if XR has higher margin"],
+      a: 1, why: "Portfolios are judged on total customers and lifetime value captured. Controlled cannibalization beats ceding the tier to Foresight or Garmin." },
+    { q: "Two buyers purchase identical PACE units: one to groove a swing change, one for Friday-night sim parties. Jobs-to-be-done says…",
+      opts: ["They are the same customer since the product is identical", "They will judge the product by different criteria and need different software emphasis", "The entertainment buyer was mis-sold", "Demographics would have predicted this"],
+      a: 1, why: "Same product, different jobs: different success criteria, marketing messages, and feature priorities. Jobs, not demographics, predict how customers evaluate us." },
+    { q: "Why is Range→Insight conversion a *strategic* metric rather than just a sales number?",
+      opts: ["Because subscriptions are easier to discount", "Because software attach converts one-time hardware margin into compounding high-margin recurring value and keeps the owner relationship alive", "Because Range is expensive to maintain", "Because reviewers track it"],
+      a: 1, why: "Attach turns units into annuities, funds the data moat, and powers upgrades and referrals: recurring, compounding advantage rather than one-time margin." },
+    { q: "Fairway Labs's resolution of the open-vs-closed software tension is…",
+      opts: ["Fully closed: block third-party sims to force Insight attach", "Fully open: exit native software and rely on GSPro", "Open for course play where buyers want freedom; indispensable for improvement data where our capture pipeline is unique", "Match whatever Trackman does"],
+      a: 2, why: "Openness sells hardware; uniqueness earns the subscription. The improvement/data layer is where our multi-camera pipeline gives us something third parties can't replicate." }
+  ]}
+},
+{
+  id: 4,
+  title: "Go-To-Market & Channels",
+  tagline: "How products reach buyers: dealer networks, direct sales, segment motions, and the review-driven brand machine.",
+  intro: "A great product with the wrong route to market loses to a good product with the right one. This track covers channel design, segment-specific sales motions, and why third-party validation is our most efficient marketing asset.",
+  modules: [
+  {
+    id: "4-1", title: "Channel design: dealers, direct, and the conflict between them", minutes: 13,
+    body: `
+<p>Fairway Labs reaches buyers through a <strong>dealer/installer network</strong> (national sim-room builders, golf-bay installers, regional specialists and many more) alongside <strong>direct sales</strong>. Each route has a distinct logic:</p>
+<div class="tbl-scroll"><table>
+<tr><th></th><th>Dealers / installers</th><th>Direct (online store)</th></tr>
+<tr><td><strong>Best for</strong></td><td>Overhead installs, full-bay builds, commercial projects</td><td>Portable units, accessories, software subscriptions</td></tr>
+<tr><td><strong>They add</strong></td><td>Site surveys, mounting, enclosure builds, local service, financing, bundle expertise</td><td>Margin capture, first-party data, direct owner relationship</td></tr>
+<tr><td><strong>Risk</strong></td><td>Margin sharing, message drift, dealer pushes whoever pays most</td><td>Channel conflict, no install capability, thin service coverage</td></tr>
+</table></div>
+<h3>Why dealers matter more for us than for Garmin</h3>
+<p>An overhead unit is not an unboxing experience: it's a small construction project: ceiling mount, calibration, hitting bay, screen, PC. The dealer <em>is</em> part of the product experience. A botched install becomes a scathing review of <em>our</em> hardware. Dealer enablement (training, demo scripts, install certification) is therefore product quality work, not just sales support.</p>
+<h3>Managing channel conflict like adults</h3>
+<ul>
+  <li><strong>Consistent pricing (MAP discipline)</strong> so dealers compete on service and expertise, not on undercutting.</li>
+  <li><strong>Clear lane assignments:</strong> complex installs and commercial projects flow to certified partners; direct handles what ships in a box.</li>
+  <li><strong>Software is always ours.</strong> Subscriptions attach direct regardless of hardware channel: the dealer sells the bay; we own the relationship that follows.</li>
+</ul>
+<div class="callout"><div class="c-label">Strategic lens</div><p>Every channel decision trades <em>reach and capability</em> against <em>margin and relationship ownership</em>. Neither pure model wins in our category; the craft is in the seams.</p></div>`,
+    apply: [
+      "Map one recent customer's journey from first YouTube review to installed bay. How many touchpoints did Fairway Labs control directly?",
+      "If a top dealer started favoring a competitor tomorrow, what would we feel first, and how quickly would we know?"
+    ]
+  },
+  {
+    id: "4-2", title: "Segment motions: selling to homes, pros, and venues", minutes: 12,
+    body: `
+<p>Track 2 named three customer worlds. Each demands a different <strong>sales motion</strong>: and mixing them up wastes money.</p>
+<h3>Residential: the review-led motion</h3>
+<p>Months of research, comparison videos, forum lurking → configurator or dealer chat → one large purchase. Marketing's job is to be <em>credibly present at every research touchpoint</em>, reviews seeded, comparison pages honest, community questions answered. Sales' job is confidence: space planning, software explainers, financing.</p>
+<h3>Instruction & fitting: the credibility motion</h3>
+<p>Pros buy what makes them look authoritative in front of paying students. The motion is peer proof: certified-coach programs, visible installs at respected academies, club-data validation content. One influential teaching pro is worth dozens of ads: their bay is a permanent demo room.</p>
+<h3>Commercial: the land-and-expand motion</h3>
+<p>Venues buy in fleets, negotiate hard, and value uptime over spec supremacy. The motion is consultative: pilot bay → SLA and service story → multi-bay rollout → refresh cycles. Success metric isn't the first deal's margin; it's share of the venue's bays over five years, and every bay is a public showroom for the residential motion.</p>
+<div class="callout"><div class="c-label">The compounding loop</div><p>Commercial bays create trial for future home buyers; home enthusiasts become the pros' students; pros validate the brand for venues. GTM strategy is choosing where in this loop a marginal dollar compounds fastest right now.</p></div>`,
+    apply: [
+      "Pick one motion and identify its single weakest link at Fairway Labs today. What's the cheapest experiment that would strengthen it this quarter?",
+      "Which of the three motions does your role touch, even indirectly? Write one sentence on how your work shows up in that buyer's journey."
+    ]
+  },
+  {
+    id: "4-3", title: "Brand, reviews & community: the validation machine", minutes: 12,
+    body: `
+<p>In a high-ticket, spec-dense category, buyers outsource trust to third parties. Our brand is substantially <strong>the sum of what credible others say about us</strong>.</p>
+<h3>The review ecosystem</h3>
+<ul>
+  <li><strong>Institutional testers</strong> (MyGolfSpy and peers): data-driven, comparison-oriented; their accuracy rankings anchor perception for a year at a time.</li>
+  <li><strong>YouTube reviewers and sim builders</strong>: the emotional purchase moment happens here; long-form bay-build videos are the category's test drives.</li>
+  <li><strong>Forums & owner communities</strong>: where post-purchase truth lives. Prospects read owners arguing; unanswered threads cost sales silently.</li>
+</ul>
+<h3>Operating principles</h3>
+<ol>
+  <li><strong>Never fight physics or reviewers.</strong> If a test finds a weakness, the winning move is a fix and a public changelog, not a rebuttal. Credibility compounds; defensiveness bankrupts it.</li>
+  <li><strong>Arm the enthusiasts.</strong> Spec transparency, SDK/API access, integration friendliness: the people who build content around our products are a distribution channel that money can't buy directly.</li>
+  <li><strong>Education is marketing.</strong> The brand that teaches the category (how launch data works, how to build a bay, how to practice with numbers) gets the authority halo, and the search traffic.</li>
+</ol>
+<div class="callout"><div class="c-label">Tie back to moats</div><p>Review-equity is a brand moat built in years and lost in weeks. It's also the cheapest customer-acquisition asset we have: a top-3 finish in a major comparison outperforms a quarter of ad spend, and keeps working while we sleep.</p></div>`,
+    apply: [
+      "Read the most recent major third-party comparison involving Fairway Labs. What criticism appeared? Trace whether it reached a roadmap or talk track.",
+      "Find one unanswered owner question on a public forum that you (or someone you could ping) could get answered well within 48 hours."
+    ]
+  }],
+  quiz: { questions: [
+    { q: "Why is dealer enablement 'product quality work' for Fairway Labs's overhead systems?",
+      opts: ["Dealers demand it contractually", "Because installation is part of the product experience: a botched install reads as a bad product in reviews", "It reduces shipping costs", "It's cheaper than advertising"],
+      a: 1, why: "Overhead units are installed experiences. The dealer's site survey, mounting, and calibration are inseparable from perceived product quality." },
+    { q: "In the commercial segment, the primary success metric for the first deal with a venue should be…",
+      opts: ["Maximum margin on the initial bay", "Speed of contract signature", "Share of the venue's bays over the coming years: land-and-expand", "Press release value"],
+      a: 2, why: "Venues buy in fleets over time. The first bay is a pilot that earns (or loses) the rollout; optimizing its margin over the relationship is a classic GTM error." },
+    { q: "A major independent test finds a real weakness in one of our products. The strategy-consistent response is…",
+      opts: ["Publish a rebuttal thread", "Quietly pull review units for a while", "Fix it, ship the update, and publicize the changelog", "Discount the product until the review ages out"],
+      a: 2, why: "Review-equity compounds only with credibility. Fix-and-show beats fight-or-hide, and turns the reviewer into a witness for the improvement." },
+    { q: "Which statement best captures the GTM 'compounding loop'?",
+      opts: ["Each segment must be treated as fully independent", "Commercial bays create trial for home buyers, enthusiasts feed instruction, and pros validate the brand for venues, spend where the loop compounds fastest", "Residential is the only segment that matters", "Channel conflict makes loops impossible"],
+      a: 1, why: "The three motions feed each other. Good GTM allocation asks where a marginal dollar spins the whole loop, not just its own segment." }
+  ]}
+},
+{
+  id: 5,
+  title: "The Strategist's Toolkit",
+  tagline: "Frameworks, decision discipline, and the writing skills that turn analysis into aligned action.",
+  intro: "Strategy is a practice, not a document. This track equips you with the handful of tools that consistently improve strategic thinking, and the communication habits that make your thinking land.",
+  modules: [
+  {
+    id: "5-1", title: "Frameworks that earn their keep", minutes: 13,
+    body: `
+<p>Frameworks are thinking scaffolds, not answers. Four that repay their cost, with the discipline that keeps each honest:</p>
+<h3>SWOT: done right</h3>
+<p>Most SWOTs are brainstorm confetti. The fix: every entry must carry <strong>evidence</strong> and a <strong>so-what</strong>. "Strength: accuracy-per-dollar (evidence: review X ranking; so-what: lead every comparison page with third-party data)." A SWOT line without a consequence is decoration. End every SWOT by pairing: which strength attacks which opportunity? Which weakness is exposed by which threat?</p>
+<h3>The 2×2</h3>
+<p>Two dimensions that actually trade off (price vs. fidelity; effort vs. impact), competitors or options plotted honestly. The value isn't the quadrant names: it's the argument about placement. If everyone agrees where every dot goes, you learned nothing; the disagreements are the insight.</p>
+<h3>Pre-mortem</h3>
+<p>Before committing: "It's 18 months from now and this initiative failed. Write the story." Ten minutes of imagined hindsight surfaces risks no risk-register meeting will, because it makes pessimism safe and specific.</p>
+<h3>OKRs: the strategy-to-execution bridge</h3>
+<p>Objectives carry the guiding policy ("Make Fairway Labs software the home of improvement"); key results make it falsifiable ("Range→Insight conversion from X% to Y%"). The test of a good KR: a stranger could grade it. If your team's OKRs could belong to any company in golf tech, they aren't connected to strategy.</p>
+<div class="callout"><div class="c-label">Meta-rule</div><p>One framework, applied with evidence and argument, beats five applied as ritual. If a framework session produces no disagreement and no changed mind, it was theater.</p></div>`,
+    apply: [
+      "Run a 15-minute evidence-based SWOT on your own team's work: max three entries per box, each with evidence and a so-what.",
+      "Take one current team objective and stress-test its key results: could a stranger grade them? Do they trace to a where-to-play or how-to-win choice?"
+    ]
+  },
+  {
+    id: "5-2", title: "Decision discipline", minutes: 12,
+    body: `
+<p>Strategic capability shows up decision by decision. A few tools change the batting average:</p>
+<h3>One-way vs. two-way doors</h3>
+<p>Two-way-door decisions (a pricing test, a marketing angle, a feature flag) are reversible: decide fast, with ~70% of the information you wish you had, and iterate. One-way doors (exclusive partnerships, platform architecture, brand repositioning, killing a product line) deserve slow, senior, well-documented deliberation. The most common failure mode in growing companies is treating two-way doors like one-way doors: decision latency masquerading as rigor.</p>
+<h3>Expected value & base rates</h3>
+<p>"Will it work?" is the wrong question; "what's the payoff distribution?" is right. A 30%-likely initiative with 10x payoff beats a 90%-likely one with 1.1x. And before estimating your odds, ask the base rate: how often do initiatives like this (category, not vibes) succeed anywhere? Inside views flatter; outside views calibrate.</p>
+<h3>Disagree and commit: with a decision log</h3>
+<p>Debate hard, decide clearly, then execute as one: <em>and write it down</em>: what we decided, why, what evidence would change our mind. The log converts hindsight from blame into calibration. When the review comes, you're grading the decision process, not rewriting memories.</p>
+<div class="callout"><div class="c-label">Fairway Labs application</div><p>Adjusting a bundle promo: a two-way door, so test it this week. Making Insight exclusive to new hardware: one-way door wearing a two-way door's clothes: once owners reorganize around it, reversal costs trust. Classify before you calendar.</p></div>`,
+    apply: [
+      "List your team's last five meaningful decisions. Classify each as one-way or two-way door. Were any two-way doors given one-way treatment (or worse, vice versa)?",
+      "Start a personal decision log this week: one decision, the why, and what would change your mind. Revisit in 30 days."
+    ]
+  },
+  {
+    id: "5-3", title: "Communicating strategy: the one-page brief", minutes: 12,
+    body: `
+<p>Unwritten strategy doesn't exist: it just feels like it does. The discipline of one page forces the choices that forty slides let you dodge.</p>
+<h3>The one-page strategy brief</h3>
+<ol>
+  <li><strong>Situation</strong> (2–3 sentences): the honest diagnosis. What changed; why now.</li>
+  <li><strong>The challenge</strong> (1 sentence): the crux: the obstacle that, if solved, unlocks the rest.</li>
+  <li><strong>Guiding policy</strong> (1–2 sentences): our approach, including what we will <em>not</em> do.</li>
+  <li><strong>Coherent actions</strong> (3–5 bullets): who does what by when, each traceable to the policy.</li>
+  <li><strong>What we're betting on</strong> (2–3 bullets): the assumptions that, if wrong, break the plan, and the signal we'll watch for each.</li>
+  <li><strong>What would change our mind</strong> (1–2 bullets): pre-committed evidence thresholds.</li>
+</ol>
+<h3>Pyramid principle: answer first</h3>
+<p>Lead with the recommendation, then the 2–3 supporting arguments, then the evidence. Executives (and everyone else) process answer-first structure faster and push back more usefully. Burying the lede isn't thoroughness; it's hedging.</p>
+<h3>Meetings that decide</h3>
+<ul>
+  <li>Circulate the brief before; open by naming the decision needed and the door type (one-way/two-way).</li>
+  <li>Argue the diagnosis before the actions: most action disputes are hidden diagnosis disputes.</li>
+  <li>End with the decision restated, an owner, and the log entry. A strategy meeting without a written outcome was a conversation.</li>
+</ul>`,
+    apply: [
+      "Write a one-page brief for a real challenge you see at Fairway Labs, using the six-part template. Time-box it to 45 minutes.",
+      "Take a recent long document or deck you produced and write its answer-first version in five sentences. Which version would you rather receive?"
+    ]
+  }],
+  quiz: { questions: [
+    { q: "What turns a SWOT from 'brainstorm confetti' into a strategic tool?",
+      opts: ["More entries per quadrant", "Color-coding", "Evidence and a so-what for every entry, then pairing strengths↔opportunities and weaknesses↔threats", "Running it annually"],
+      a: 2, why: "Evidence keeps entries honest; the so-what and cross-pairing convert observations into implications and choices." },
+    { q: "A team spends six weeks deliberating a promotional bundle test that could be reversed in a week. The error is…",
+      opts: ["Insufficient rigor", "Treating a two-way door like a one-way door: decision latency masquerading as rigor", "Failing to run a SWOT", "Delegating too far down"],
+      a: 1, why: "Reversible decisions should be made quickly with ~70% information. Reserving heavyweight process for irreversible calls is the core of decision discipline." },
+    { q: "Why does the one-page brief include 'what would change our mind'?",
+      opts: ["To appear humble", "To pre-commit evidence thresholds so course corrections are calibration, not politics", "Legal requires it", "To shorten the document"],
+      a: 1, why: "Pre-committed falsifiers make it safe and fast to update later: the review debates evidence against thresholds instead of relitigating egos." },
+    { q: "'Argue the diagnosis before the actions' exists because…",
+      opts: ["Diagnosis debates are shorter", "Most disputes about actions are actually hidden disagreements about the diagnosis", "Actions are less important", "It keeps meetings under an hour"],
+      a: 1, why: "If people hold different diagnoses, action debates go in circles. Surface and settle the diagnosis first and the actions often resolve themselves." }
+  ]}
+},
+{
+  id: 6,
+  title: "Capstone: Ship a Strategy Brief",
+  tagline: "Apply everything: pick a real Fairway Labs challenge, write the one-pager, and defend it in review.",
+  intro: "The Academy ends where strategy begins: with a real recommendation, in writing, argued in front of peers. Complete the capstone and you've practiced the full loop: diagnose, choose, communicate, defend.",
+  modules: [
+  {
+    id: "6-1", title: "The capstone assignment", minutes: 20,
+    body: `
+<p><strong>Assignment:</strong> produce a one-page strategy brief (module 5-3 template) on a real Fairway Labs challenge, then present it in a 15-minute review: 5 minutes answer-first walkthrough, 10 minutes red-team Q&amp;A.</p>
+<h3>Choose one challenge (or propose your own)</h3>
+<ul>
+  <li><strong>Attach:</strong> materially raise Range→Insight/Insight+ conversion without hurting hardware sales.</li>
+  <li><strong>Down-market defense:</strong> respond to premium brands pushing down (Launch Pro) and consumer brands pushing up (R50) into our wedge.</li>
+  <li><strong>Commercial expansion:</strong> win a meaningfully larger share of new sim-venue bays in one named region.</li>
+  <li><strong>Instruction beachhead:</strong> make Fairway Labs the default in teaching studios within one metro market.</li>
+  <li><strong>The data moat:</strong> define the first AI-analysis capability that only our camera pipeline can deliver, and how it converts to subscriptions.</li>
+</ul>
+<h3>Rubric: how reviews grade the brief</h3>
+<div class="tbl-scroll"><table>
+<tr><th>Dimension</th><th>What excellent looks like</th></tr>
+<tr><td><strong>Diagnosis</strong></td><td>Names the crux honestly, with evidence; a skeptic nods</td></tr>
+<tr><td><strong>Choice</strong></td><td>The policy excludes real options; where-to-play/how-to-win are explicit</td></tr>
+<tr><td><strong>Coherence</strong></td><td>Actions reinforce each other and trace to the policy; no orphan initiatives</td></tr>
+<tr><td><strong>Falsifiability</strong></td><td>Bets and change-our-mind thresholds are concrete enough for a stranger to grade</td></tr>
+<tr><td><strong>Communication</strong></td><td>Answer-first, one page, survives the 5-minute read-aloud test</td></tr>
+</table></div>
+<h3>Red-team protocol (for reviewers)</h3>
+<ol>
+  <li>Attack the diagnosis first: what evidence would break it?</li>
+  <li>Probe the exclusions: what did the policy rule out, and would a rival exploit that?</li>
+  <li>Run a two-minute pre-mortem aloud: the plan failed. Why?</li>
+  <li>End constructively: the one change that would most improve the brief.</li>
+</ol>
+<div class="callout"><div class="c-label">Completion</div><p>Mark this module complete once your brief has been through a live review and you've logged one revision you made because of it. That revision (evidence changing a written position) is the whole point of the Academy.</p></div>`,
+    apply: [
+      "Book your 15-minute review slot with two colleagues before you start writing: a deadline makes the brief real.",
+      "After the review, write the decision-log entry: what you recommended, the strongest objection, and what you changed."
+    ]
+  }],
+  quiz: null
+}
+];
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const KEY = "fairway-academy-v1";
+let state = { modulesDone: {}, quizScores: {} };
+try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+const allModules = TRACKS.flatMap(t => t.modules.map(m => m.id));
+const quizTracks = TRACKS.filter(t => t.quiz).map(t => t.id);
+function unitsTotal() { return allModules.length + quizTracks.length; }
+function unitsDone() {
+  const m = allModules.filter(id => state.modulesDone[id]).length;
+  const q = quizTracks.filter(id => passed(id)).length;
+  return m + q;
+}
+function passed(tid) {
+  const s = state.quizScores[tid];
+  return s && s.score / s.total >= 0.75;
+}
+function trackProgress(t) {
+  const done = t.modules.filter(m => state.modulesDone[m.id]).length;
+  const total = t.modules.length + (t.quiz ? 1 : 0);
+  return { done: done + (t.quiz && passed(t.id) ? 1 : 0), total };
+}
+
+/* =====================================================================
+   Rendering
+   ===================================================================== */
+const app = document.getElementById("app");
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+function renderOverall() {
+  const pct = Math.round(100 * unitsDone() / unitsTotal());
+  document.getElementById("overall-progress").innerHTML =
+    `<span>Program progress</span><div class="bar"><i style="width:${pct}%"></i></div><b>${pct}%</b>`;
+}
+
+function renderHome() {
+  app.innerHTML = `
+  <div class="hero">
+    <svg class="tracers" viewBox="0 0 1000 460" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20,470 Q360,60 1020,160"/>
+      <path d="M-20,500 Q420,130 1020,280"/>
+      <path d="M-20,530 Q460,210 1020,400"/>
+    </svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true" class="hero-mark"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M12 7v18" stroke="#0c0c0b" stroke-width="2.4" stroke-linecap="round"/><path d="M13 7.5l9 3.5-9 3.5z" fill="#0c0c0b"/><ellipse cx="16" cy="25" rx="6" ry="1.6" fill="#0c0c0b" opacity=".55"/></svg>
+    <div class="hero-inner">
+      <span class="kicker"><span>Internal · Strategic Capability Program</span></span>
+      <h1>Think like an owner.<br><span class="hl">Compete</span> like a strategist.</h1>
+      <p class="lede">Fairway Labs Academy is a six-track program that gives every member of the team (engineering, sales, marketing, support, ops) a shared strategic operating system: how our market works, why our portfolio is shaped the way it is, and the tools to make and communicate better strategic decisions.</p>
+      <p class="small-note">~3.5 hours total · self-paced · finish a track's modules, then pass its checkpoint (75%+) to complete it. Progress saves in your browser.</p>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="v">~$1B</div><div class="l">Projected global launch-monitor market by 2035</div></div>
+    <div class="kpi"><div class="v">55%</div><div class="l">Of demand is indoor, Fairway Labs's home turf</div></div>
+    <div class="kpi"><div class="v">6</div><div class="l">Tracks, each closed by a checkpoint quiz</div></div>
+    <div class="kpi"><div class="v">~3.5 hrs</div><div class="l">Self-paced, built for every function</div></div>
+  </div>
+  <div class="section-h"><h2>Curriculum</h2><span>${unitsDone()} of ${unitsTotal()} units complete</span></div>
+  <div class="track-grid">
+    ${TRACKS.map(t => {
+      const p = trackProgress(t);
+      const pct = Math.round(100 * p.done / p.total);
+      return `<div class="track-card" onclick="location.hash='#/track/${t.id}'">
+        <div class="bignum">0${t.id}</div>
+        <div class="num">Track ${t.id}</div>
+        <h3>${t.title}</h3>
+        <p>${t.tagline}</p>
+        <div class="meta">
+          <span class="pill ${pct === 100 ? "done" : ""}">${pct === 100 ? "✓ Complete" : p.done + "/" + p.total + " units"}</span>
+          <div class="mini-bar"><i style="width:${pct}%"></i></div>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function renderTrack(tid) {
+  const t = TRACKS.find(x => x.id === tid);
+  if (!t) return renderHome();
+  const qs = state.quizScores[t.id];
+  app.innerHTML = `
+  <div class="crumbs"><a href="#">Academy</a><span class="sep">/</span>Track ${t.id}</div>
+  <div class="track-head">
+    <div class="num">Track ${t.id} · ${t.modules.length} module${t.modules.length > 1 ? "s" : ""}${t.quiz ? " + checkpoint" : ""}</div>
+    <h1>${t.title}</h1>
+    <p>${t.intro}</p>
+  </div>
+  <div class="module-list">
+    ${t.modules.map((m, i) => `
+      <div class="module-row ${state.modulesDone[m.id] ? "done" : ""}" onclick="location.hash='#/module/${m.id}'">
+        <div class="check">${state.modulesDone[m.id] ? "✓" : ""}</div>
+        <div class="t"><b>${t.id}.${i + 1} · ${m.title}</b><span>${m.minutes} min read</span></div>
+        <div class="go">›</div>
+      </div>`).join("")}
+    ${t.quiz ? `
+      <div class="module-row quiz-row ${passed(t.id) ? "done" : ""}" onclick="location.hash='#/quiz/${t.id}'">
+        <div class="check">${passed(t.id) ? "✓" : ""}</div>
+        <div class="t"><b>Checkpoint quiz</b><span>${t.quiz.questions.length} questions · pass at 75%${qs ? ` · best: ${qs.score}/${qs.total}` : ""}</span></div>
+        <div class="go">›</div>
+      </div>` : ""}
+  </div>`;
+}
+
+function renderModule(mid) {
+  let track, mod, idx;
+  for (const t of TRACKS) {
+    const i = t.modules.findIndex(m => m.id === mid);
+    if (i >= 0) { track = t; mod = t.modules[i]; idx = i; break; }
+  }
+  if (!mod) return renderHome();
+  const next = track.modules[idx + 1];
+  const done = !!state.modulesDone[mid];
+  app.innerHTML = `
+  <div class="crumbs"><a href="#">Academy</a><span class="sep">/</span><a href="#/track/${track.id}">Track ${track.id}: ${track.title}</a><span class="sep">/</span>Module ${track.id}.${idx + 1}</div>
+  <article class="lesson">
+    <div class="m-kicker">Track ${track.id} · Module ${track.id}.${idx + 1}</div>
+    <h1>${mod.title}</h1>
+    <div class="m-meta">${mod.minutes} min read</div>
+    ${mod.body}
+    <div class="exercise">
+      <div class="c-label">Apply it at Fairway Labs</div>
+      <ol>${mod.apply.map(a => `<li>${a}</li>`).join("")}</ol>
+    </div>
+    <div class="lesson-nav">
+      <button class="btn ${done ? "done-state" : "primary"}" onclick="toggleDone('${mid}')">${done ? "✓ Completed · tap to undo" : "Mark module complete"}</button>
+      ${next
+        ? `<button class="btn" onclick="location.hash='#/module/${next.id}'">Next: ${next.title} →</button>`
+        : track.quiz
+          ? `<button class="btn" onclick="location.hash='#/quiz/${track.id}'">Take the checkpoint quiz →</button>`
+          : `<button class="btn" onclick="location.hash='#'">Back to Academy →</button>`}
+    </div>
+  </article>`;
+  if (mid === "2-2") drawPositioning();
+  window.scrollTo(0, 0);
+}
+
+function toggleDone(mid) {
+  state.modulesDone[mid] = !state.modulesDone[mid];
+  if (!state.modulesDone[mid]) delete state.modulesDone[mid];
+  save(); route();
+}
+
+function renderQuiz(tid) {
+  const t = TRACKS.find(x => x.id === tid);
+  if (!t || !t.quiz) return renderHome();
+  app.innerHTML = `
+  <div class="crumbs"><a href="#">Academy</a><span class="sep">/</span><a href="#/track/${t.id}">Track ${t.id}: ${t.title}</a><span class="sep">/</span>Checkpoint</div>
+  <article class="lesson">
+    <div class="m-kicker">Track ${t.id} · Checkpoint</div>
+    <h1>Checkpoint: ${t.title}</h1>
+    <div class="m-meta">${t.quiz.questions.length} questions · pass at 75% · retake anytime</div>
+    <div id="quiz-body">
+      ${t.quiz.questions.map((q, qi) => `
+        <div class="quiz-q" data-qi="${qi}">
+          <div class="qt">${qi + 1}. ${q.q}</div>
+          ${q.opts.map((o, oi) => `
+            <label><input type="radio" name="q${qi}" value="${oi}"><span>${o}</span></label>`).join("")}
+          <div class="why"><strong>Why:</strong> ${q.why}</div>
+        </div>`).join("")}
+    </div>
+    <div id="quiz-result"></div>
+    <div class="lesson-nav">
+      <button class="btn primary" id="quiz-submit" onclick="gradeQuiz(${t.id})">Submit answers</button>
+      <button class="btn" onclick="location.hash='#/track/${t.id}'">Back to track</button>
+    </div>
+  </article>`;
+  window.scrollTo(0, 0);
+}
+
+function gradeQuiz(tid) {
+  const t = TRACKS.find(x => x.id === tid);
+  const qs = t.quiz.questions;
+  let unanswered = 0;
+  qs.forEach((q, qi) => { if (!document.querySelector(`input[name=q${qi}]:checked`)) unanswered++; });
+  if (unanswered > 0) {
+    document.getElementById("quiz-result").innerHTML =
+      `<div class="quiz-result">Please answer all questions: ${unanswered} remaining.</div>`;
+    return;
+  }
+  let score = 0;
+  qs.forEach((q, qi) => {
+    const el = document.querySelector(`.quiz-q[data-qi="${qi}"]`);
+    const chosen = +document.querySelector(`input[name=q${qi}]:checked`).value;
+    el.classList.add("graded");
+    el.querySelectorAll("label").forEach((lab, oi) => {
+      lab.querySelector("input").disabled = true;
+      if (oi === q.a) lab.classList.add("correct");
+      else if (oi === chosen) lab.classList.add("wrong");
+    });
+    if (chosen === q.a) score++;
+  });
+  const prev = state.quizScores[tid];
+  if (!prev || score > prev.score) state.quizScores[tid] = { score, total: qs.length };
+  save(); renderOverall();
+  const pass = score / qs.length >= 0.75;
+  document.getElementById("quiz-result").innerHTML = `
+    <div class="quiz-result">
+      <b>${score}/${qs.length}</b>: ${pass
+        ? "✓ Checkpoint passed. Nice work, this track is complete."
+        : "Below the 75% bar. Review the explanations above and retake when ready."}
+    </div>`;
+  document.getElementById("quiz-submit").outerHTML =
+    `<button class="btn primary" onclick="renderQuiz(${tid})">Retake quiz</button>`;
+}
+
+/* =====================================================================
+   Positioning chart (emphasis form: Fairway Labs = mark green, rest = gray)
+   ===================================================================== */
+const POSITIONS = [
+  { n: "Garmin R10",       p: 600,   f: 3,   u: 0 },
+  { n: "Rapsodo MLM2PRO",  p: 700,   f: 3.5, u: 0 },
+  { n: "Mevo+",            p: 2000,  f: 5,   u: 0, dy: 14 },
+  { n: "PACE LITE",    p: 2400,  f: 5.6, u: 1, dy: -10 },
+  { n: "SkyTrak+",         p: 3000,  f: 4.5, u: 0 },
+  { n: "Full Swing KIT",   p: 4000,  f: 4,   u: 0, dy: 14 },
+  { n: "PACE",         p: 4500,  f: 7,   u: 1 },
+  { n: "Garmin R50",       p: 5000,  f: 5.5, u: 0, dy: 14 },
+  { n: "ARC R",           p: 6500,  f: 6.5, u: 1, dy: 14 },
+  { n: "Launch Pro / GC3", p: 7000,  f: 7.5, u: 0, dy: -10 },
+  { n: "ARC",           p: 10000, f: 8,   u: 1 },
+  { n: "Foresight Falcon", p: 12500, f: 8.4, u: 0, dx: 12, dy: 3, anchor: "start" },
+  { n: "ARC PRO",          p: 14000, f: 9,   u: 1, dy: 14 },
+  { n: "GCQuad",           p: 18000, f: 9.3, u: 0, dy: -10 },
+  { n: "Trackman iO",      p: 22000, f: 9.6, u: 0, dy: 14 }
+];
+
+function drawPositioning() {
+  const host = document.getElementById("positioning-chart");
+  if (!host) return;
+  const W = 720, H = 400, L = 46, R = 16, T = 14, B = 44;
+  const pw = W - L - R, ph = H - T - B;
+  const x = p => L + pw * (Math.log10(p) - Math.log10(500)) / (Math.log10(30000) - Math.log10(500));
+  const y = f => T + ph * (1 - (f - 2) / 8);
+  const ticks = [1000, 2000, 5000, 10000, 20000];
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Positioning map of launch monitors: price versus data fidelity. Fairway Labs products highlighted in green.">`;
+  // grid + axes
+  for (const tv of ticks) {
+    s += `<line x1="${x(tv)}" y1="${T}" x2="${x(tv)}" y2="${T + ph}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${x(tv)}" y="${H - 22}" fill="var(--ink-3)" font-size="11" text-anchor="middle">$${tv >= 1000 ? tv / 1000 + "K" : tv}</text>`;
+  }
+  for (let f = 3; f <= 9; f += 2) {
+    s += `<line x1="${L}" y1="${y(f)}" x2="${L + pw}" y2="${y(f)}" stroke="var(--grid)" stroke-width="1"/>`;
+  }
+  s += `<line x1="${L}" y1="${T + ph}" x2="${L + pw}" y2="${T + ph}" stroke="var(--axis)" stroke-width="1"/>`;
+  s += `<text x="${L + pw / 2}" y="${H - 4}" fill="var(--ink-3)" font-size="11.5" text-anchor="middle">Approximate street price (log scale)</text>`;
+  s += `<text x="14" y="${T + ph / 2}" fill="var(--ink-3)" font-size="11.5" text-anchor="middle" transform="rotate(-90 14 ${T + ph / 2})">Data fidelity (relative) →</text>`;
+  // points
+  for (const d of POSITIONS) {
+    const cx = x(d.p), cy = y(d.f);
+    const r = d.u ? 7 : 5.5;
+    const fill = d.u ? "var(--mark)" : "var(--mark-gray)";
+    const labY = cy + (d.dy !== undefined ? d.dy + (d.dy > 6 ? 6 : 0) : -10);
+    const labX = cx + (d.dx || 0);
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="var(--surface)" stroke-width="2"
+            data-n="${d.n}" data-p="${d.p}" data-f="${d.f}" data-u="${d.u}" class="pt" style="cursor:pointer"/>`;
+    s += `<text x="${labX}" y="${labY}" fill="${d.u ? "var(--ink)" : "var(--ink-3)"}" font-size="10.5"
+            font-weight="${d.u ? "700" : "400"}" text-anchor="${d.anchor || "middle"}">${d.n}</text>`;
+  }
+  s += `</svg>`;
+  host.innerHTML = s;
+
+  const tip = document.getElementById("chart-tip");
+  host.querySelectorAll(".pt").forEach(c => {
+    c.addEventListener("mouseenter", e => {
+      const d = e.target.dataset;
+      tip.innerHTML = `<div><b>${d.n}</b></div><div class="tt-sub">~$${(+d.p).toLocaleString()} · fidelity ${d.f}/10 · ${d.u === "1" ? "Fairway Labs" : "Competitor"}</div>`;
+      tip.style.display = "block";
+    });
+    c.addEventListener("mousemove", e => {
+      tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 200) + "px";
+      tip.style.top = (e.clientY + 14) + "px";
+    });
+    c.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  });
+}
+
+/* =====================================================================
+   Router
+   ===================================================================== */
+function route() {
+  const h = location.hash;
+  let m;
+  if ((m = h.match(/^#\/track\/(\d+)/))) renderTrack(+m[1]);
+  else if ((m = h.match(/^#\/module\/([\d-]+)/))) renderModule(m[1]);
+  else if ((m = h.match(/^#\/quiz\/(\d+)/))) renderQuiz(+m[1]);
+  else renderHome();
+  renderOverall();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "998a0d7c523f49569753bbe0deb9216e"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

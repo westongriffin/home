@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wes Griffin · Shipped with AI</title>
-<meta name="description" content="Sixteen live products on their own domains: a full HR platform, a social app real friends use, interactive training, client sites, and AI copilots, all designed and shipped solo with AI.">
+<meta name="description" content="Twenty-one live products: a full HR platform, a social app real friends use, two App Store apps, payroll and data tools, interactive training, client sites, and AI copilots, all designed and shipped solo with AI.">
 <link rel="canonical" href="https://wes-griffin.com/">
 <meta name="theme-color" content="#faf9f6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wes-griffin.com/">
 <meta property="og:site_name" content="Wes Griffin">
 <meta property="og:title" content="Wes Griffin · Shipped with AI">
-<meta property="og:description" content="Sixteen live products on their own domains, spanning HR, consumer apps, education, and more. Built solo, with AI.">
+<meta property="og:description" content="Twenty-one live products, spanning HR, consumer apps, education, and more. Built solo, with AI.">
 <meta property="og:image" content="https://wes-griffin.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wes Griffin · Shipped with AI">
-<meta name="twitter:description" content="Sixteen live products on their own domains, built solo with AI. Explore them live.">
+<meta name="twitter:description" content="Twenty-one live products, built solo with AI. Explore them live.">
 <meta name="twitter:image" content="https://wes-griffin.com/og-image.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234338ca'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23ffffff' font-family='Georgia,serif' font-style='italic'%3EW%3C/text%3E%3Ccircle cx='49' cy='45' r='4' fill='%23e0481f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +31,7 @@
   :root{
     color-scheme: light;
     --paper:#faf9f6; --paper-2:#f1efe9; --ink:#15131a; --ink-2:#615c6b; --line:#e5e1d8;
-    --indigo:#4338ca; --coral:#e0481f; --emerald:#0f7a54; --amber:#c4720a; --plum:#83296b; --charcoal:#1c1922;
+    --indigo:#4338ca; --coral:#e0481f; --emerald:#0f7a54; --amber:#c4720a; --plum:#83296b; --charcoal:#1c1922; --ocean:#0e6b8c;
     --display:"Schibsted Grotesk",-apple-system,"Segoe UI",sans-serif;
     --body:"Hanken Grotesk",-apple-system,"Segoe UI",sans-serif;
     --mono:"Space Mono",ui-monospace,Menlo,monospace;
@@ -106,7 +106,7 @@
 
   .tag.t-indigo{background:var(--indigo)} .tag.t-coral{background:var(--coral)}
   .tag.t-emerald{background:var(--emerald)} .tag.t-amber{background:var(--amber)}
-  .tag.t-plum{background:var(--plum)} .tag.t-charcoal{background:var(--charcoal)}
+  .tag.t-plum{background:var(--plum)} .tag.t-charcoal{background:var(--charcoal)} .tag.t-ocean{background:var(--ocean)}
 
   /* ---------- feature cards ---------- */
   .grid{display:grid;grid-template-columns:1fr;gap:22px}
@@ -141,7 +141,14 @@
   .fcard .foot a:hover{border-color:#fff}
 
   .c-indigo{--c:var(--indigo)} .c-coral{--c:var(--coral)} .c-emerald{--c:var(--emerald)}
-  .c-amber{--c:var(--amber)} .c-plum{--c:var(--plum)} .c-charcoal{--c:var(--charcoal)}
+  .c-amber{--c:var(--amber)} .c-plum{--c:var(--plum)} .c-charcoal{--c:var(--charcoal)} .c-ocean{--c:var(--ocean)}
+  .phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:1}
+  .phones img{width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:10px;box-shadow:var(--shadow);background:#fff}
+  a.store{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;border:0;text-decoration:none;font-weight:700;font-size:12.5px;padding:8px 13px;border-radius:10px}
+  a.store:hover{background:#000;color:#fff}
+  a.store img{width:20px;height:20px;border-radius:5px}
+  .flagfoot .links2,.foot .links2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  @media (max-width:600px){.phones{gap:5px}}
 
   /* ---------- flagships ---------- */
   .flags{display:grid;grid-template-columns:1fr;gap:24px}
@@ -162,6 +169,7 @@
   .flagfoot{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12.5px}
   .flagfoot a{color:var(--ink);background:#fff;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:10px;transition:transform .15s}
   .flagfoot a:hover{transform:translateY(-2px)}
+  .flagfoot a.store,.fcard .foot a.store{background:#111;color:#fff;border:0;padding:9px 14px;border-radius:10px}
 
   /* ---------- approach ---------- */
   .approach{border-radius:24px;background:var(--charcoal);color:#fff;padding:40px 34px}
@@ -194,7 +202,8 @@
     <div class="links">
       <a href="#flagships">Flagships</a>
       <a href="#p2">Tools</a>
-      <a href="#p6">Copilots</a>
+      <a href="#data">Data</a>
+      <a href="#apps">Apps</a>
       <a href="#contact">Contact</a>
     </div>
   </div>
@@ -202,17 +211,17 @@
 
 <header class="hero">
   <div class="wrap">
-    <span class="kicker"><i></i>16 products live right now</span>
-    <h1 class="hero-h">Sixteen ideas.<span class="l2">Shipped, live, real.</span></h1>
+    <span class="kicker"><i></i>21 products live right now</span>
+    <h1 class="hero-h">Twenty-one ideas.<span class="l2">Shipped, live, real.</span></h1>
     <p class="lede">I'm Wes Griffin. No engineering team, just me and AI, building real software and putting it live on its own domain, again and again. <b>Every card below is a real, working product you can click into right now.</b></p>
     <div class="herobtns">
       <a class="btn solid" href="#flagships">See the work ↓</a>
       <a class="btn outline" href="#contact">Work with me →</a>
     </div>
     <div class="statband">
-      <div class="stat"><div class="n">16</div><div class="l">live products</div></div>
+      <div class="stat"><div class="n">21</div><div class="l">live products</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">apps on the App Store</div></div>
       <div class="stat"><div class="n">6</div><div class="l">AI copilots</div></div>
-      <div class="stat"><div class="n">6</div><div class="l">vision films</div></div>
       <div class="stat"><div class="n">0</div><div class="l">engineers hired</div></div>
     </div>
   </div>
@@ -235,12 +244,16 @@
       </article>
       <article class="flagcard c-plum">
         <div class="in">
-          <span class="fbadge">★ FLAGSHIP · LIVE</span>
+          <span class="fbadge">★ FLAGSHIP · ON THE APP STORE</span>
           <h3>Friendly, your friend group's home base</h3>
           <p>Plan the hangout, invite the group, RSVP, chat, split the tab, with Dot along for the ride from the moment it opens.</p>
-          <div class="shotrow"><div class="s wide"><img src="shots/friendly.jpg" alt="Friendly app screen"></div></div>
+          <div class="shotrow">
+            <div class="s"><img src="shots/friendly-1.jpg" alt="Friendly events screen"><span class="lbl">EVENTS</span></div>
+            <div class="s"><img src="shots/friendly-4.jpg" alt="Planning a hangout with Dot"><span class="lbl">PLAN WITH DOT</span></div>
+            <div class="s"><img src="shots/friendly-3.jpg" alt="Friendly curate screen"><span class="lbl">CURATE</span></div>
+          </div>
           <div class="modrow"><span>Events</span><span>RSVPs</span><span>Chat</span><span>Split expenses</span><span>iOS app</span></div>
-          <div class="flagfoot"><span class="note">WEB + iOS</span><a href="https://officialfriendly.com/?demo=1" target="_blank" rel="noopener">Try demo ↗</a></div>
+          <div class="flagfoot"><span class="note">WEB + iOS</span><span class="links2"><a class="store" href="https://apps.apple.com/us/app/friendly-plans-more/id6810875052" target="_blank" rel="noopener"><img src="shots/friendly-icon.jpg" alt="">App Store ↗</a><a href="https://officialfriendly.com/?demo=1" target="_blank" rel="noopener">Try demo ↗</a></span></div>
         </div>
       </article>
     </div>
@@ -249,9 +262,9 @@
 
 <section class="section" id="p2">
   <div class="wrap">
-    <div class="sec-head"><span class="tag t-coral">TOOLS</span><h2>People Ops tools</h2><span class="sec-count">3 of 3</span></div>
+    <div class="sec-head"><span class="tag t-coral">TOOLS</span><h2>People Ops tools</h2><span class="sec-count">4 of 4</span></div>
     <p class="sec-sub">The systems a People team actually runs on, day to day.</p>
-    <div class="grid c3">
+    <div class="grid c2">
       <article class="fcard c-coral">
         <div class="top"><span class="path">wes/ticketing</span><span class="pill">LIVE</span></div>
         <h3>Ask People, HR Ticketing</h3><p>A full help desk: inbox, SLA timers, threaded replies, a knowledge base.</p>
@@ -270,13 +283,19 @@
         <div class="frame"><img src="shots/headcount.jpg" alt="Headcount requests approval workflow"></div>
         <div class="foot"><span class="note">3-STAGE APPROVAL</span><a href="https://headcount.wes-griffin.com" target="_blank" rel="noopener">Visit ↗</a></div>
       </article>
+      <article class="fcard c-coral">
+        <div class="top"><span class="path">wes/payroll</span><span class="pill">DEMO</span></div>
+        <h3>Payroll Control Monitor</h3><p>Every federal, state, local and international payroll deadline, with the quarterly tie-out, tax account register, notice log and clean-up tracker beside it.</p>
+        <div class="frame"><img src="shots/payroll.jpg" alt="Payroll Control Monitor deadlines calendar"></div>
+        <div class="foot"><span class="note">1,570 DEADLINES TRACKED</span><a href="https://payroll.wes-griffin.com/demo/" target="_blank" rel="noopener">Try demo ↗</a></div>
+      </article>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <div class="sec-head"><span class="tag t-emerald">TRAINING</span><h2>Training &amp; certification</h2><span class="sec-count">4 of 4</span></div>
+    <div class="sec-head"><span class="tag t-emerald">TRAINING</span><h2>Training &amp; certification</h2><span class="sec-count">5 of 5</span></div>
     <p class="sec-sub">Full interactive courses with real tools built in, each ending in a quiz and a certificate.</p>
     <div class="grid c3">
       <article class="fcard c-emerald">
@@ -302,6 +321,27 @@
         <h3>Compliant &amp; Inclusive Interviewing</h3><p>A live "can I ask this?" checker, plus bias-aware guidance.</p>
         <div class="frame"><img src="shots/interviewing.jpg" alt="Compliant and Inclusive Interviewing course"></div>
         <div class="foot"><span class="note">BIAS-AWARE</span><a href="https://interviewing.wes-griffin.com" target="_blank" rel="noopener">Visit ↗</a></div>
+      </article>
+      <article class="fcard c-emerald">
+        <div class="top"><span class="path">wes/academy</span><span class="pill">LIVE</span></div>
+        <h3>Strategy Academy</h3><p>A six-track strategy program for every team at a golf technology company, with apply-it exercises and a checkpoint quiz on each track.</p>
+        <div class="frame"><img src="shots/academy.jpg" alt="Fairway Labs Strategy Academy"></div>
+        <div class="foot"><span class="note">6 TRACKS · 3.5 HOURS</span><a href="academy/" target="_blank" rel="noopener">Visit ↗</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="wrap">
+    <div class="sec-head"><span class="tag t-ocean">DATA</span><h2>Data and analytics</h2><span class="sec-count">1 of 1</span></div>
+    <p class="sec-sub">Large, messy datasets turned into something a leader can read in a minute and drill into for an hour.</p>
+    <div class="grid c2">
+      <article class="fcard c-ocean">
+        <div class="top"><span class="path">wes/voc</span><span class="pill">DEMO</span></div>
+        <h3>Voice of the Customer</h3><p>A year of customer feedback for a nutrition brand, turned into an executive briefing, a triage inbox and an analytics workstation.</p>
+        <div class="frame"><img src="shots/voc.jpg" alt="Voice of the Customer briefing for Halden Nutrition"></div>
+        <div class="foot"><span class="note">SYNTHETIC DATA</span><a href="https://voc.wes-griffin.com" target="_blank" rel="noopener">Try demo ↗</a></div>
       </article>
     </div>
   </div>
@@ -340,11 +380,23 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="apps">
   <div class="wrap">
-    <div class="sec-head"><span class="tag t-plum">APPS</span><h2>Consumer apps</h2><span class="sec-count">3 of 3</span></div>
-    <p class="sec-sub">Standing proof this isn't just an HR trick. Each on its own top-level domain.</p>
+    <div class="sec-head"><span class="tag t-plum">APPS</span><h2>Apps</h2><span class="sec-count">5 of 5</span></div>
+    <p class="sec-sub">Standing proof this isn't just an HR trick: a native iPhone app, a new consumer product and three sites on their own domains.</p>
     <div class="grid c3">
+      <article class="fcard c-plum">
+        <div class="top"><span class="path">wes/notary</span><span class="pill">APP STORE</span></div>
+        <h3>Notary Book</h3><p>A private notary journal for iPhone: log every act in seconds, capture signatures on screen, and let clients fill in their own details from a texted link.</p>
+        <div class="phones"><img src="shots/notary-1.jpg" alt="Notary Book journal screen"><img src="shots/notary-2.jpg" alt="Notary Book overview screen"><img src="shots/notary-3.jpg" alt="Notary Book profile screen"></div>
+        <div class="foot"><span class="note">iOS · BUSINESS</span><a class="store" href="https://apps.apple.com/us/app/notary-book/id6812539881" target="_blank" rel="noopener"><img src="shots/notary-icon.jpg" alt="">App Store ↗</a></div>
+      </article>
+      <article class="fcard c-plum">
+        <div class="top"><span class="path">wes/reach</span><span class="pill">PROTOTYPE</span></div>
+        <h3>Reach</h3><p>A dating app built on honesty: verified photos, unfiltered intro videos, one payment, and a compatibility score grounded in relationship research.</p>
+        <div class="frame"><img src="shots/reach.jpg" alt="Reach dating app prototype"></div>
+        <div class="foot"><span class="note">CLICKABLE PROTOTYPE</span><a href="https://reach.wes-griffin.com" target="_blank" rel="noopener">Try it ↗</a></div>
+      </article>
       <article class="fcard c-plum">
         <div class="top"><span class="path">wes/iq-lab</span><span class="pill">LIVE</span></div>
         <h3>IQ Lab</h3><p>A research-grounded IQ test, every claim sourced to the literature.</p>
